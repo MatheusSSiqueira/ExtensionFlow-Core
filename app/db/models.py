@@ -23,6 +23,7 @@ class Student(Base):
 
     documents: Mapped[List["StudentDocument"]] = relationship(back_populates="student")
     conversation_memories: Mapped[List["ConversationMemory"]] = relationship(back_populates="student")
+    consent_records: Mapped[List["ConsentRecord"]] = relationship(back_populates="student")
 
 
 class Admin(Base):
@@ -80,3 +81,18 @@ class ConversationMemory(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     student: Mapped["Student"] = relationship(back_populates="conversation_memories")
+
+
+class ConsentRecord(Base):
+    __tablename__ = "consent_records"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    student_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("students.id"), nullable=False)
+    versao_politica: Mapped[str] = mapped_column(String(50), nullable=False)
+    aceito_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    revogado_em: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    ip_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
+    student: Mapped["Student"] = relationship(back_populates="consent_records")

@@ -5,6 +5,8 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "ExtensionFlow API"
     ENVIRONMENT: str = "development"
     CORS_ALLOWED_ORIGINS: str = "*"
+    CONSENT_POLICY_VERSION: str = "1.0"
+    CONSENT_IP_HASH_SALT: str = ""
 
     # Configurações do Gemini
     GEMINI_API_KEY: str

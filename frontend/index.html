@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ExtensionFlow - Validador de Atividades</title>
     <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .warning-title {
+            color: #a34700 !important;
+        }
+        @media (max-width: 360px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 16px;
+            }
+            progress {
+                max-width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -17,18 +33,38 @@
             <div class="card input-section">
                 <h2>O que você precisa verificar?</h2>
                 <p class="help-text">Descreva a atividade realizada e informe quais documentos você possui (ex: Ficha de frequência, 3 fotos, termo de cessão).</p>
-                <textarea id="activityInput" rows="6" placeholder="Ex: Participei de uma ação de arrecadação de alimentos no asilo São Vicente. Tenho a ficha de frequência assinada com 10 horas e 4 fotos em boa resolução..."></textarea>
-                <button id="analyzeBtn" onclick="validateActivity()">Analisar atividade</button>
+                <label for="activityInput">Descrição da atividade</label>
+                <textarea id="activityInput" rows="6" minlength="10" required aria-describedby="activityHelp" placeholder="Ex: Participei de uma ação de arrecadação de alimentos no asilo São Vicente. Tenho a ficha de frequência assinada com 10 horas e 4 fotos em boa resolução..."></textarea>
+                <p id="activityHelp" class="help-text">Descreva a atividade com pelo menos 10 caracteres.</p>
+                <label for="documentInput">Documentos da atividade (opcional)</label>
+                <input id="documentInput" type="file" multiple accept=".pdf,.docx,.txt" aria-describedby="documentHelp">
+                <p id="documentHelp" class="help-text">Formatos aceitos: PDF, DOCX e TXT. Tamanho máximo: 10 MB por arquivo, até 5 arquivos. Se um arquivo for rejeitado, ele não será enviado e você poderá selecionar outro arquivo.</p>
+                <p id="documentStatus" class="help-text" role="status" aria-live="polite">Os documentos serão usados somente para a análise desta atividade.</p>
+                <progress id="documentProgress" class="hidden" value="0" max="100" aria-label="Progresso do envio dos documentos"></progress>
+                <button id="cancelUploadBtn" type="button" class="hidden" onclick="cancelUpload()">Cancelar envio</button>
+                <label>
+                    <input id="consentInput" type="checkbox">
+                    Concordo com o tratamento dos dados e documentos enviados exclusivamente para analisar esta atividade. Os dados serão utilizados somente para essa finalidade e mantidos pelo prazo previsto na <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.
+                </label>
+                <button id="analyzeBtn" onclick="validateActivity()" disabled>Analisar atividade</button>
             </div>
 
-            <div id="loading" class="hidden">
+            <div id="errorMessage" class="hidden" role="alert" aria-live="assertive" tabindex="-1">
+                <p id="errorText"></p>
+                <button id="retryBtn" type="button" onclick="validateActivity()">Tentar a análise novamente</button>
+            </div>
+
+            <div id="loading" class="hidden" role="status" aria-live="polite" aria-busy="true">
                 <div class="spinner"></div>
-                <p>Consultando regulamentos e analisando evidências...</p>
+                <p id="loadingText">Analisando a atividade…</p>
             </div>
 
-            <div id="resultCard" class="card result-section hidden">
+            <p id="resultAnnouncement" class="sr-only" role="status" aria-live="polite"></p>
+            <div id="resultCard" class="card result-section hidden" role="region" aria-labelledby="statusMessage" tabindex="-1">
                 <div id="statusBadge" class="badge">Status</div>
                 <h2 id="statusMessage">Mensagem de Status</h2>
+                <p id="emptyResultMessage" class="hidden">Não foi possível obter detalhes suficientes para esta análise.</p>
+                <button id="emptyResultAction" class="hidden" type="button">Revisar descrição</button>
                 
                 <div class="result-block">
                     <h3>Justificativa</h3>

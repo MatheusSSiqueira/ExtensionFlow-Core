@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Activity, Student, StudentDocument
+from app.core.config import settings
+from app.db.models import Activity, ConsentRecord, Student, StudentDocument
 from app.db.session import get_db
 from app.rag.ingest import ingest_uploaded_document
 from app.services.auth import get_current_student
@@ -36,6 +37,19 @@ async def upload_document(
     student: Student = Depends(get_current_student),
     db: AsyncSession = Depends(get_db),
 ) -> DocumentUploadResponse:
+    has_active_consent = await db.scalar(
+        select(ConsentRecord.id).where(
+            ConsentRecord.student_id == student.id,
+            ConsentRecord.versao_politica == settings.CONSENT_POLICY_VERSION,
+            ConsentRecord.revogado_em.is_(None),
+        )
+    )
+    if has_active_consent is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="É necessário consentimento ativo para enviar documentos",
+        )
+
     activity_exists = await db.scalar(select(Activity.id).where(Activity.id == activity_id))
     if activity_exists is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Atividade não encontrada")

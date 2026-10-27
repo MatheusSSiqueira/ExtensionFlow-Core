@@ -15,6 +15,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check privacy policy placeholders
+        run: |
+          if LC_ALL=C grep -E '\[[A-ZÀ-Ú ]+\]' frontend/privacidade.html; then
+            echo "::error::Preencha os placeholders da política de privacidade"
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
