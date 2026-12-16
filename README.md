@@ -213,9 +213,3 @@ Estado atual dos controles:
 3. Atualize a documentação relacionada quando o comportamento mudar.
 4. Execute `python -m pytest` e `ruff check .` localmente.
 5. Abra um pull request descrevendo o problema, a solução e como validá-la.
-
-## Licença
-
-Não há um arquivo de licença identificado neste repositório. Até que uma
-licença seja adicionada pelos responsáveis, os direitos de uso, cópia e
-distribuição permanecem indefinidos.
